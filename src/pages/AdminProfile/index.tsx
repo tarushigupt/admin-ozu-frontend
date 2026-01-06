@@ -122,18 +122,14 @@ export default function AdminProfile() {
     navigate("/login");
   };
 
-  function RiderLoading() {
-    return (
-      <div className="ap-loading-screen">
-        <Lottie
-          animationData={riderAnimation}
-          loop
-          style={{ width: 180, height: 180 }}
-        />
-        <p className="ap-loading-text">Loading riders…</p>
-      </div>
-    );
-  }
+ function RiderLoading() {
+  return (
+    <div className="ap-loading-screen">
+      <Lottie animationData={riderAnimation} loop style={{ width: 180 }} />
+    </div>
+  );
+}
+
 
   if (isLoading) {
     return <RiderLoading />;

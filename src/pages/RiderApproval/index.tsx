@@ -19,6 +19,7 @@ export default function RiderApprovalPage() {
   const [processingRiders, setProcessingRiders] = useState<
     Set<string | number>
   >(new Set());
+  
 
   // Fetch riders data
   const fetchRiders = async () => {
@@ -44,6 +45,18 @@ export default function RiderApprovalPage() {
     const interval = setInterval(fetchRiders, 30000);
     return () => clearInterval(interval);
   }, []);
+  useEffect(() => {
+  if (showEditModal) {
+    document.body.style.overflow = "hidden";
+  } else {
+    document.body.style.overflow = "auto";
+  }
+
+  return () => {
+    document.body.style.overflow = "auto";
+  };
+}, [showEditModal]);
+
 
   // Approve rider
   const handleApprove = async (riderId: string | number) => {
@@ -68,11 +81,17 @@ export default function RiderApprovalPage() {
   };
 
   // Approve with name edit
-  const handleApproveWithEdit = (rider: PendingRider) => {
-    setSelectedRider(rider);
-    setEditedName(rider.name);
-    setShowEditModal(true);
-  };
+ const handleApproveWithEdit = (rider: PendingRider) => {
+  setSelectedRider(rider);
+  setEditedName(rider.name);
+  setShowEditModal(true);
+
+  // ✅ AUTO SCROLL TO TOP
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth",
+  });
+};
 
   const submitApprovalWithName = async () => {
     if (!editedName.trim()) {
@@ -235,6 +254,7 @@ export default function RiderApprovalPage() {
                 </label>
 
                 <input
+                 autoFocus
                   type="text"
                   value={editedName}
                   onChange={(e) => setEditedName(e.target.value)}
@@ -393,7 +413,7 @@ function PendingRidersTab({
                   Processing...
                 </>
               ) : (
-                "✅ Approve"
+                "Approve"
               )}
             </button>
             <button
@@ -401,7 +421,7 @@ function PendingRidersTab({
               className="btn-edit"
               disabled={processingRiders.has(rider.id)}
             >
-              ✏️ Edit & Approve
+              Edit & Approve
             </button>
             <button
               onClick={() => onReject(rider.id)}
@@ -432,7 +452,7 @@ function PendingRidersTab({
                   Processing...
                 </>
               ) : (
-                "❌ Reject"
+                "Reject"
               )}
             </button>
           </div>
@@ -535,7 +555,7 @@ function ApprovedRidersTab({
                   Removing...
                 </>
               ) : (
-                "🗑️ Remove Rider"
+                "Remove Rider"
               )}
             </button>
           </div>

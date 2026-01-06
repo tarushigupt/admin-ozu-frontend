@@ -9,6 +9,7 @@ import ProtectedRoute from './components/ProtectedRoute';
 import Welcome from './pages/Auth/Welcome';
 import Login from './pages/Auth/Login';
 import Signup from './pages/Auth/Signup';
+import RedirectSignup from './pages/Auth/RedirectAuth';
 
 /* App pages */
 import AdminPortal from '@/pages/AdminPortal';
@@ -28,6 +29,7 @@ function App() {
           <Route path="/" element={<Welcome />} />
           <Route path="/signup" element={<Signup />} />
           <Route path="/login" element={<Login />} />
+          <Route path="/verify" element={<RedirectSignup />} />
           
 
           {/* ================= PROTECTED ROUTES ================= */}

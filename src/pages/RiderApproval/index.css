@@ -264,26 +264,73 @@
 }
 
 /* Secondary buttons */
+/* ================= EDIT & APPROVE (YELLOW) ================= */
 
 .btn-edit {
-  height: 40px;
-  border-radius: 10px;
-  background: #f3f4f6;
-  color: #111827;
-  font-weight: 500;
-  border: none;
+  height: 42px;
+  padding: 0 14px;
+
+  border-radius: 12px;
+  border: 1px solid #facc15;
+
+  background: linear-gradient(180deg, #fde047, #facc15);
+  color: #3f2d00;
+
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+
   cursor: pointer;
+  transition: all 0.2s ease;
 }
 
-.btn-reject {
-  height: 40px;
-  border-radius: 10px;
-  background: #fee2e2;
-  color: #b91c1c;
-  font-weight: 500;
-  border: none;
-  cursor: pointer;
+.btn-edit:hover {
+  background: linear-gradient(180deg, #facc15, #eab308);
 }
+
+.btn-edit:active {
+  transform: scale(0.97);
+}
+
+/* ================= REJECT (RED / DANGER) ================= */
+
+.btn-reject {
+  height: 42px;
+  padding: 0 14px;
+
+  border-radius: 12px;
+  border: 1px solid #fca5a5;
+
+  background: linear-gradient(180deg, #fee2e2, #fecaca);
+  color: #991b1b;
+
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-reject:hover {
+  background: linear-gradient(180deg, #fecaca, #fca5a5);
+}
+
+.btn-reject:active {
+  transform: scale(0.97);
+}
+
+
 
 /* ================= MODAL ================= */
 
@@ -447,4 +494,35 @@
 @media (max-width: 768px) {
   
    .riders-approval-page{max-width: 100%;}
+}
+/* ================= MODAL OVERLAY (FINAL & CLEAN) ================= */
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+
+  background: rgba(0, 0, 0, 0.45);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 16px;
+}
+
+/* Smooth slide animation */
+.modal-content {
+  animation: modalSlideUp 0.3s ease-out;
+}
+
+@keyframes modalSlideUp {
+  from {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
 }

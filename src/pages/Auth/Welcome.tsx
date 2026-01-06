@@ -16,11 +16,11 @@ export default function Welcome() {
 
 
         {/* TAGLINE TEXT */}
-        <p className="welcome-text">
-          Delivery riders near you <br />
-          Take control of your deliveries. <br />
-          Keep Profits.
-        </p>
+       <p className="welcome-text">
+  <span>Find Rider, Carrier-Assign</span>
+  <span>Tracking – Any Mile Delivery</span>
+</p>
+
 
         {/* ILLUSTRATION */}
         <img

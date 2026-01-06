@@ -94,7 +94,7 @@ export default function Signup() {
         <form onSubmit={handleSubmit} className="su-form">
           <Input
             icon={<Phone size={18} />}
-            placeholder="Your Mobile Nuber"
+            placeholder="Your Mobile Number"
             value={formData.mobile}
            inputMode="numeric"
             maxLength={10}
