@@ -1,12 +1,24 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { RidersAPI } from "@/lib/api";
 import type { PendingRider, ApprovedRider } from "@/types/riderApproval";
 import "./index.css";
-import { ArrowLeft } from "lucide-react";
+import { User, Phone, Calendar, CheckCircle, XCircle, AlertCircle, RefreshCw } from "lucide-react";
+import { Home, Map, Bike, ClipboardList } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import toast from 'react-hot-toast';
 import Lottie from "lottie-react";
 import riderAnimation from "@/assets/loader-rider.json";
-import { Home, Map, AlertTriangle, Bike } from "lucide-react";
+const formatIST = (dateString: string) => {
+  return new Date(dateString).toLocaleString('en-IN', {
+    timeZone: 'Asia/Kolkata',
+    dateStyle: 'medium',
+    timeStyle: 'short',
+  });
+};
+
 export default function RiderApprovalPage() {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<"pending" | "approved">("pending");
@@ -19,6 +31,7 @@ export default function RiderApprovalPage() {
   const [processingRiders, setProcessingRiders] = useState<
     Set<string | number>
   >(new Set());
+  const errorShownRef = useRef(false);
   
 
   // Fetch riders data
@@ -31,9 +44,18 @@ export default function RiderApprovalPage() {
       // Fetch approved riders
       const approvedData = await RidersAPI.getApproved();
       setApprovedRiders(approvedData.riders || []);
+      
+      // Reset error flag on success
+      errorShownRef.current = false;
     } catch (error) {
       console.error("Error fetching riders:", error);
-      alert("Failed to load riders");
+      
+      // Show error toast only once
+      if (!errorShownRef.current) {
+        const errorMessage = error instanceof Error ? error.message : 'Failed to load riders. Please check your connection.';
+        toast.error(errorMessage);
+        errorShownRef.current = true;
+      }
     } finally {
       setLoading(false);
     }
@@ -70,7 +92,7 @@ export default function RiderApprovalPage() {
       fetchRiders(); // Refresh list
     } catch (error) {
       console.error("Error approving rider:", error);
-      alert("❌ Failed to approve rider");
+      toast.error("❌ Failed to approve rider");
     } finally {
       setProcessingRiders((prev) => {
         const newSet = new Set(prev);
@@ -95,7 +117,7 @@ export default function RiderApprovalPage() {
 
   const submitApprovalWithName = async () => {
     if (!editedName.trim()) {
-      alert("Please enter a rider name");
+       toast.error("Please enter a rider name");
       return;
     }
 
@@ -112,7 +134,7 @@ export default function RiderApprovalPage() {
       fetchRiders();
     } catch (error) {
       console.error("Error approving rider:", error);
-      alert("❌ Failed to approve rider");
+       toast.error("❌ Failed to approve rider");
     } finally {
       setProcessingRiders((prev) => {
         const newSet = new Set(prev);
@@ -134,7 +156,7 @@ export default function RiderApprovalPage() {
       fetchRiders(); // Refresh list
     } catch (error) {
       console.error("Error rejecting rider:", error);
-      alert("❌ Failed to reject rider");
+       toast.error("❌ Failed to reject rider");
     } finally {
       setProcessingRiders((prev) => {
         const newSet = new Set(prev);
@@ -145,13 +167,8 @@ export default function RiderApprovalPage() {
   };
   function RiderLoading() {
     return (
-      <div className="loading-screen">
-        <Lottie
-          animationData={riderAnimation}
-          loop
-          style={{ width: 180, height: 180 }}
-        />
-        <p className="loading-text">Riders on the way…</p>
+      <div className="min-h-screen bg-white flex items-center justify-center">
+        <Lottie animationData={riderAnimation} loop style={{ width: 180 }} />
       </div>
     );
   }
@@ -165,28 +182,24 @@ export default function RiderApprovalPage() {
     <div className="riders-approval-page  pb-[100px] ">
       <header className="px-4 pt-4 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <button onClick={() => navigate("/shipment")}>
-            <ArrowLeft />
-          </button>
          {/* OZU LOGO */}
-            <div className="ai-logo-wrap">
+            <div className="w-[109px] h-[46px] flex items-center cursor-pointer" onClick={() => navigate("/shipment")}>
               <img
                 src="/ozu-logo.png"
                 alt="OZU"
-                className="ai-logo-img"
+                className="h-[32px] w-auto object-contain"
               />
             </div>
         </div>
 
         <button
           onClick={() => navigate("/profile")}
-          className="ai-profile-btn"
+          className="w-10 h-10 rounded-full overflow-hidden"
         >
           <img
             src="/ava2.png"
             alt="Profile"
-        
-            className="ai-profile-img"
+            className="w-full h-full object-cover"
           />
         </button>
       </header>
@@ -296,12 +309,12 @@ export default function RiderApprovalPage() {
             <span className="mt-1">HOME</span>
           </button>
 
-          {/* ISSUES (ACTIVE SAMPLE) */}
+          {/* ISSUES */}
           <button
             onClick={() => navigate("/issues")}
             className="flex flex-col items-center justify-center text-[11px] font-medium text-[#2B2B2B]"
           >
-            <AlertTriangle size={22} strokeWidth={1.8} />
+            <ClipboardList size={22} strokeWidth={1.8} />
             <span className="mt-1">ISSUES</span>
           </button>
 
@@ -348,9 +361,22 @@ function PendingRidersTab({
 }: PendingRidersTabProps) {
   if (riders.length === 0) {
     return (
-      <div className="empty-state">
-        <p> No pending riders</p>
-        <small>New riders who send "hi" on WhatsApp will appear here</small>
+      <div className="flex flex-col items-center justify-center py-16 px-4 min-h-[400px]">
+        <div className="w-24 h-24 bg-gradient-to-br from-purple-100 to-pink-100 rounded-full flex items-center justify-center mb-4">
+          <User size={48} className="text-purple-500" />
+        </div>
+
+        <h3 className="text-xl font-semibold text-gray-900 mb-2">
+          No pending riders
+        </h3>
+
+        <p className="text-gray-600 text-center mb-4 max-w-md text-sm">
+          New riders who send "hi" on WhatsApp will appear here for approval.
+        </p>
+
+        <p className="text-xs text-gray-500 text-center max-w-md">
+          Make sure your WhatsApp Business API is connected and riders have your number.
+        </p>
       </div>
     );
   }
@@ -358,35 +384,65 @@ function PendingRidersTab({
   return (
     <div className="mobile-list min-h-screen w-full bg-white pb-[100px] font-[DM Sans]">
       {riders.map((rider) => (
-        <div key={rider.id} className="rider-card pending">
-          <div className="rider-header">
-            <div className="rider-avatar">
-              {rider.name.charAt(0).toUpperCase()}
+        <div 
+          key={rider.id} 
+          className="bg-white rounded-xl shadow-md hover:shadow-lg transition-shadow p-6 border border-gray-100"
+        >
+          <div className="flex items-start gap-4">
+            {/* Avatar with gradient */}
+            <div className="w-16 h-16 rounded-full bg-gradient-to-br from-purple-400 to-pink-400 flex items-center justify-center text-white text-xl font-bold flex-shrink-0">
+              {rider.name?.charAt(0).toUpperCase() || rider.contact.slice(-2)}
             </div>
-            <div className="rider-info">
-              <h3>{rider.name}</h3>
-              <p className="contact">{rider.contact}</p>
-              <p className="wa-id">WhatsApp: {rider.wa_id}</p>
+
+            <div className="flex-1 min-w-0">
+              {/* Name or fallback */}
+              <h3 className="text-lg font-semibold text-gray-900 truncate">
+                {rider.name || 'Rider #' + rider.contact.slice(-4)}
+              </h3>
+
+              {/* Phone */}
+              <div className="flex items-center gap-2 text-gray-600 mt-1">
+                <Phone size={14} className="flex-shrink-0" />
+                <span className="text-sm truncate">{rider.contact}</span>
+              </div>
+
+              {/* WhatsApp ID */}
+              <div className="flex items-center gap-2 text-gray-500 mt-1">
+                <User size={14} className="flex-shrink-0" />
+                <span className="text-xs truncate">WA: {rider.wa_id}</span>
+              </div>
+
+              {/* Joined date in IST */}
+              <div className="flex items-center gap-2 text-gray-500 mt-1">
+                <Calendar size={14} className="flex-shrink-0" />
+                <span className="text-xs">
+  Joined {formatIST(rider.createdAt)}
+</span>
+
+              </div>
+
+              {/* Zone info if available */}
+              {rider.zone && (
+                <div className="text-xs text-gray-500 mt-1">
+                  Zone: {rider.zone}
+                </div>
+              )}
+
+              {/* Status badge */}
+              <Badge 
+                variant="secondary" 
+                className="mt-2 bg-amber-100 text-amber-800 border-amber-200"
+              >
+                Pending Approval
+              </Badge>
             </div>
           </div>
 
-          <div className="rider-details">
-            <div className="detail-row">
-              <span className="label">Zone:</span>
-              <span className="value">{rider.zone || "Not set"}</span>
-            </div>
-            <div className="detail-row">
-              <span className="label">Registered:</span>
-              <span className="value">
-                {new Date(rider.createdAt).toLocaleString()}
-              </span>
-            </div>
-          </div>
-
-          <div className="rider-actions">
-            <button
+          {/* Action buttons */}
+          <div className="flex flex-col gap-2 mt-4">
+            <Button
               onClick={() => onApprove(rider.id)}
-              className="btn-approve"
+              className="w-full h-10 bg-green-500 hover:bg-green-600 text-white text-sm font-medium"
               disabled={processingRiders.has(rider.id)}
             >
               {processingRiders.has(rider.id) ? (
@@ -413,19 +469,26 @@ function PendingRidersTab({
                   Processing...
                 </>
               ) : (
-                "Approve"
+                <>
+                  <CheckCircle size={16} className="mr-1" />
+                  Approve
+                </>
               )}
-            </button>
-            <button
+            </Button>
+
+            <Button
               onClick={() => onApproveWithEdit(rider)}
-              className="btn-edit"
+              variant="outline"
+              className="w-full h-10 border-gray-300 text-gray-700 hover:bg-gray-50 text-sm font-medium"
               disabled={processingRiders.has(rider.id)}
             >
               Edit & Approve
-            </button>
-            <button
+            </Button>
+
+            <Button
               onClick={() => onReject(rider.id)}
-              className="btn-reject"
+              variant="outline"
+              className="w-full h-10 text-red-500 border-red-500 hover:bg-red-50 text-sm font-medium"
               disabled={processingRiders.has(rider.id)}
             >
               {processingRiders.has(rider.id) ? (
@@ -452,9 +515,12 @@ function PendingRidersTab({
                   Processing...
                 </>
               ) : (
-                "Reject"
+                <>
+                  <XCircle size={16} className="mr-1" />
+                  Reject
+                </>
               )}
-            </button>
+            </Button>
           </div>
         </div>
       ))}
@@ -478,8 +544,22 @@ function ApprovedRidersTab({
 }: ApprovedRidersTabProps) {
   if (riders.length === 0) {
     return (
-      <div className="empty-state">
-        <p>No approved riders yet</p>
+      <div className="flex flex-col items-center justify-center py-16 px-4 min-h-[400px]">
+        <div className="w-24 h-24 bg-gradient-to-br from-green-100 to-emerald-100 rounded-full flex items-center justify-center mb-4">
+          <Bike size={48} className="text-green-500" />
+        </div>
+
+        <h3 className="text-xl font-semibold text-gray-900 mb-2">
+          No approved riders yet
+        </h3>
+
+        <p className="text-gray-600 text-center mb-4 max-w-md text-sm">
+          Once you approve riders from the pending list, they will appear here.
+        </p>
+
+        <p className="text-xs text-gray-500 text-center max-w-md">
+          Approved riders can accept delivery requests and start working.
+        </p>
       </div>
     );
   }
@@ -498,8 +578,8 @@ function ApprovedRidersTab({
                 <h3>{rider.name}</h3>
                 <p className="contact">{rider.contact}</p>
                 <p className="wa-id">
-                  Joined: {new Date(rider.createdAt).toLocaleDateString()}
-                </p>
+  Joined: {formatIST(rider.createdAt)}
+</p>
               </div>
             </div>
 
@@ -520,8 +600,8 @@ function ApprovedRidersTab({
             <div className="detail-row">
               <span className="label">Joined:</span>
               <span className="value">
-                {new Date(rider.createdAt).toLocaleDateString()}
-              </span>
+  {formatIST(rider.createdAt)}
+</span>
             </div>
           </div>
 

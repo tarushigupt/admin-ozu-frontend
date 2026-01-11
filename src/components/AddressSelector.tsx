@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AddressAPI } from '../lib/supabase';
 import type { AdminAddress } from '../types/address';
-import { MapPin, ChevronDown, Plus } from 'lucide-react';
+import { MapPin, ChevronDown, Plus, Store, Navigation } from 'lucide-react';
 
 interface AddressSelectorProps {
   selectedAddress: AdminAddress | null;
@@ -124,20 +124,24 @@ return (
         h-[64px]
         px-4
         bg-[#F5F5F5]
-        border
-        border-[#9CA3AF]
+        border-2
+        border-[#d1d5db]
         rounded-[16px]
         flex
         items-center
         justify-between
       "
+      style={{ fontWeight: 500 }}
     >
       {/* LEFT CONTENT */}
       <div className="flex items-center gap-3 min-w-0">
-        <MapPin className="w-5 h-5 text-green-700 flex-shrink-0" />
+        {/* Green pickup icon */}
+        <div className="pickup-icon-pulse w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0 bg-green-100">
+          <Store className="w-4 h-4 text-green-700" />
+        </div>
 
         <div className="min-w-0 text-left">
-          <p className="text-sm text-[#6B7280] font-medium">
+          <p className="text-sm text-[#6B7280]">
             Select Pickup Location
           </p>
 

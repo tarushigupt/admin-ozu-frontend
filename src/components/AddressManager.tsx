@@ -220,18 +220,21 @@ function AddressModal({ address, onSave, onClose }: AddressModalProps) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center p-4">
-      <div className="bg-white w-full max-w-[440px] rounded-t-[20px] sm:rounded-[20px] p-4">
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <h3 className="text-base font-semibold text-center">
+    <div className="fixed inset-0 z-[70] bg-black/60 flex items-center justify-center p-4" onClick={onClose}>
+      <div 
+        className="bg-white w-full max-w-[360px] rounded-[16px] p-4 max-h-[85vh] overflow-y-auto shadow-xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <form onSubmit={handleSubmit} className="space-y-3">
+          <h3 className="text-[15px] font-semibold text-center mb-3">
             {address ? 'Edit Address' : 'Add Address'}
           </h3>
 
           <input
             value={addressName}
             onChange={e => setAddressName(e.target.value)}
-            placeholder="Address name"
-            className="w-full h-[48px] rounded-xl border px-3 text-sm"
+            placeholder="Address name (e.g. Home, Office)"
+            className="w-full h-[42px] rounded-lg border border-gray-300 px-3 text-[14px] focus:outline-none focus:ring-2 focus:ring-[#FFCA28]"
           />
 
           <LocationSearchInput
@@ -245,27 +248,28 @@ function AddressModal({ address, onSave, onClose }: AddressModalProps) {
             onLandmarkChange={setLandmark}
           />
 
-          <label className="flex items-center gap-2 text-sm">
+          <label className="flex items-center gap-2 text-[13px]">
             <input
               type="checkbox"
               checked={isDefault}
               onChange={e => setIsDefault(e.target.checked)}
+              className="w-4 h-4"
             />
-            Set as default
+            Set as default pickup location
           </label>
 
           <div className="flex gap-2 pt-2">
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 h-[44px] rounded-xl border text-sm"
+              className="flex-1 h-[42px] rounded-lg border border-gray-300 text-[14px] font-medium hover:bg-gray-50 transition-colors"
             >
               Cancel
             </button>
 
             <button
               type="submit"
-              className="flex-1 h-[44px] rounded-xl bg-black text-white text-sm"
+              className="flex-1 h-[42px] rounded-lg bg-black text-white text-[14px] font-medium hover:bg-gray-800 transition-colors"
             >
               Save
             </button>

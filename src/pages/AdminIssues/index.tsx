@@ -3,22 +3,29 @@ import { useNavigate } from 'react-router-dom';
 import { ShipmentIssue } from '@/types/issue';
 import { IssuesAPI } from '@/lib/api';
 import IssueCard from './IssueCard';
-import { Home, Map, AlertTriangle, Bike, RotateCcw, ArrowLeft } from 'lucide-react';
-import Lottie from 'lottie-react';
-import loadingIssuesAnimation from '@/assets/loading-issues.json';
+import { Home, Map, Bike, RotateCcw, AlertCircle, RefreshCw, ClipboardList } from 'lucide-react';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Card, CardContent } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
 import './AdminIssues.css';
 
 export default function AdminIssues() {
   const navigate = useNavigate();
   const [issues, setIssues] = useState<ShipmentIssue[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] =
     useState<'all' | 'reported' | 'admin_responded' | 'resolved'>('all');
 
   const fetchIssues = async () => {
     try {
+      setLoading(true);
+      setError(null);
       const data = await IssuesAPI.getAll();
       setIssues(Array.isArray(data) ? data : []);
+    } catch (err) {
+      console.error('Failed to fetch issues:', err);
+      setError(err instanceof Error ? err.message : 'Failed to load issues. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -41,56 +48,49 @@ export default function AdminIssues() {
     <div className="ai-root">
 
       {/* ================= TOP BAR ================= */}
-      <header className="ai-topbar">
-
-        <div className="ai-topbar-row">
-          <div className="ai-left-group">
-            <button className="ai-back-btn" onClick={() => navigate('/shipment')}>
-              <ArrowLeft />
-            </button>
-
-            {/* OZU LOGO */}
-            <div className="ai-logo-wrap">
-              <img
-                src="/ozu-logo.png"
-                alt="OZU"
-                className="ai-logo-img"
-              />
-            </div>
-          </div>
-
-          {/* PROFILE AVATAR */}
-          <button
-            onClick={() => navigate('/profile')}
-            className="ai-profile-btn"
-            aria-label="Profile"
-          >
+      <header className="px-4 pt-4 flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          {/* OZU LOGO */}
+          <div className="w-[109px] h-[46px] flex items-center cursor-pointer" onClick={() => navigate('/shipment')}>
             <img
-              src="/ava2.png"
-              alt="Profile"
-              className="ai-profile-img"
+              src="/ozu-logo.png"
+              alt="OZU"
+              className="h-[32px] w-auto object-contain"
             />
-          </button>
-        </div>
-
-        <div className="ai-title-row">
-          <div className="ai-title-block">
-            <h2 className="ai-title">Delivery Issues</h2>
-
-            <p className="ai-subtitle">
-              Manage and respond to delivery issues
-            </p>
           </div>
-
-          <button
-            onClick={fetchIssues}
-            className="ai-refresh-button"
-          >
-            <RotateCcw className="ai-refresh-icon" />
-            <span>Refresh</span>
-          </button>
         </div>
+
+        {/* PROFILE AVATAR */}
+        <button
+          onClick={() => navigate('/profile')}
+          className="w-10 h-10 rounded-full overflow-hidden"
+          aria-label="Profile"
+        >
+          <img
+            src="/ava2.png"
+            alt="Profile"
+            className="w-full h-full object-cover"
+          />
+        </button>
       </header>
+
+      <div className="ai-title-row">
+        <div className="ai-title-block">
+          <h2 className="ai-title">Delivery Issues</h2>
+
+          <p className="ai-subtitle">
+            Manage and respond to delivery issues
+          </p>
+        </div>
+
+        <button
+          onClick={fetchIssues}
+          className="ai-refresh-button"
+        >
+          <RotateCcw className="ai-refresh-icon" />
+          <span>Refresh</span>
+        </button>
+      </div>
 
       {/* ================= FILTER CARDS ================= */}
       <div className="ai-filters-container">
@@ -127,13 +127,83 @@ export default function AdminIssues() {
 
       {/* ================= ISSUE LIST ================= */}
       <div className="ai-issues-list">
-        {loading ? (
-          <div className="ai-loading-wrap">
-            <Lottie
-              animationData={loadingIssuesAnimation}
-              loop
-              className="ai-loading-lottie"
-            />
+        {error ? (
+          <div className="flex flex-col items-center justify-center py-16 px-4 min-h-[400px]">
+            <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mb-4">
+              <AlertCircle size={32} className="text-red-600" />
+            </div>
+
+            <h3 className="text-lg font-semibold text-gray-900 mb-2">
+              Something went wrong
+            </h3>
+
+            <p className="text-gray-600 text-center mb-6 max-w-md text-sm">
+              {error}
+            </p>
+
+            <Button onClick={fetchIssues} variant="outline">
+              <RefreshCw size={16} className="mr-2" />
+              Try Again
+            </Button>
+          </div>
+        ) : loading ? (
+          <>
+            {[1, 2, 3].map((i) => (
+              <Card key={i} className="rounded-[20px] border border-[#E6E6E6] bg-white mb-3">
+                <CardContent className="p-4 space-y-4">
+                  <div className="flex justify-between items-start">
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2">
+                        <Skeleton className="w-3 h-3 rounded-full" />
+                        <Skeleton className="h-5 w-40" />
+                      </div>
+                      <Skeleton className="h-4 w-32 mt-2" />
+                    </div>
+                    <Skeleton className="h-4 w-24" />
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <Skeleton className="h-12 w-full rounded-lg" />
+                    <Skeleton className="h-12 w-full rounded-lg" />
+                    <Skeleton className="h-12 w-full rounded-lg" />
+                  </div>
+                  
+                  <div className="bg-[#FFF3E0] rounded-lg p-3">
+                    <Skeleton className="h-4 w-20 mb-2" />
+                    <Skeleton className="h-4 w-full" />
+                    <Skeleton className="h-4 w-3/4 mt-1" />
+                  </div>
+                  
+                  <Skeleton className="h-10 w-full rounded-lg" />
+                </CardContent>
+              </Card>
+            ))}
+          </>
+        ) : filteredIssues.length === 0 ? (
+          <div className="flex flex-col items-center justify-center py-16 px-4 min-h-[400px]">
+            <div className="w-24 h-24 bg-green-100 rounded-full flex items-center justify-center mb-4">
+              <AlertCircle size={48} className="text-green-500" />
+            </div>
+
+            <h3 className="text-xl font-semibold text-gray-900 mb-2">
+              {filter === 'all' ? 'No issues reported' : `No ${filter.replace('_', ' ')} issues`}
+            </h3>
+
+            <p className="text-gray-600 text-center mb-6 max-w-md text-sm">
+              {filter === 'all' 
+                ? "Great! All your deliveries are running smoothly without any reported issues."
+                : `You don't have any ${filter.replace('_', ' ')} issues at the moment.`
+              }
+            </p>
+
+            {filter !== 'all' && (
+              <button
+                onClick={() => setFilter('all')}
+                className="text-sm text-blue-600 hover:text-blue-700 font-medium"
+              >
+                View all issues
+              </button>
+            )}
           </div>
         ) : (
           filteredIssues.map(issue => (
@@ -158,12 +228,12 @@ export default function AdminIssues() {
             <span className="mt-1">HOME</span>
           </button>
 
-          {/* ISSUES (ACTIVE SAMPLE) */}
+          {/* ISSUES */}
           <button
             onClick={() => navigate("/issues")}
             className="flex flex-col items-center justify-center text-[11px] font-medium text-[#2B2B2B]"
           >
-            <AlertTriangle size={22} strokeWidth={1.8} />
+            <ClipboardList size={22} strokeWidth={1.8} />
             <span className="mt-1">ISSUES</span>
           </button>
 

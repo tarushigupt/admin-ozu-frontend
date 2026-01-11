@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
+import toast from 'react-hot-toast';
 import {
   Mail,
   Lock,
@@ -31,6 +32,7 @@ export default function Signup() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const handleChange = (field: string, value: string) => {
     setFormData(prev => ({ ...prev, [field]: value }));
@@ -69,7 +71,7 @@ export default function Signup() {
       if (error) {
         setError(error.message || 'Signup failed');
       } else {
-        alert('✅ Account created successfully! Please check your email.');
+        toast.success('✅ Account created successfully! Please check your email.');
         navigate('/login');
       }
     } catch (err: any) {
@@ -154,7 +156,17 @@ export default function Signup() {
             placeholder="Confirm password"
             value={formData.confirmPassword}
             onChange={v => handleChange('confirmPassword', v)}
-            type="password"
+            type={showConfirmPassword ? 'text' : 'password'}
+            rightIcon={
+              <button
+                type="button"
+                onClick={() => setShowConfirmPassword(p => !p)}
+                className="su-eye-btn"
+                aria-label="Toggle confirm password visibility"
+              >
+                {showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+              </button>
+            }
           />
 
           <div className="su-terms">

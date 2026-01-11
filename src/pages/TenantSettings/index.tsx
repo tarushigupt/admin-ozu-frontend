@@ -4,7 +4,6 @@ import { useAuth } from "../../contexts/AuthContext";
 import { TenantAPI } from "../../lib/api";
 import { QRCodeSVG } from "qrcode.react";
 import {
-  ArrowLeft,
   Copy,
   Download,
   CheckCircle,
@@ -147,8 +146,10 @@ export default function TenantSettings() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <Lottie animationData={riderAnimation} loop style={{ width: 180 }} />
+      <div className="min-h-screen bg-white flex items-center justify-center">
+        <div className="w-full max-w-[35%] mx-auto min-h-screen flex items-center justify-center" style={{ maxWidth: window.innerWidth <= 768 ? '100%' : '35%' }}>
+          <Lottie animationData={riderAnimation} loop style={{ width: 180 }} />
+        </div>
       </div>
     );
   }
@@ -157,22 +158,24 @@ export default function TenantSettings() {
 
   if (missingTenant) {
     return (
-      <div className="min-h-screen bg-white px-4 pt-10">
-        <h2 className="text-xl font-semibold mb-4">Tenant not found</h2>
-        <p className="text-gray-500 mb-6">
-          Create your shop to generate a join code.
-        </p>
+      <div className="min-h-screen bg-white">
+        <div className="w-full max-w-[35%] mx-auto min-h-screen px-4 pt-10" style={{ maxWidth: window.innerWidth <= 768 ? '100%' : '35%' }}>
+          <h2 className="text-xl font-semibold mb-4">Tenant not found</h2>
+          <p className="text-gray-500 mb-6">
+            Create your shop to generate a join code.
+          </p>
 
-        {error && <div className="mb-4 text-sm text-red-600">{error}</div>}
+          {error && <div className="mb-4 text-sm text-red-600">{error}</div>}
 
-        <button
-          onClick={createTenant}
-          disabled={isCreating}
-          className="w-full h-12 rounded-full bg-[#FFCA28] font-semibold flex items-center justify-center gap-2"
-        >
-          <PlusCircle />
-          {isCreating ? "Creating…" : "Create Tenant"}
-        </button>
+          <button
+            onClick={createTenant}
+            disabled={isCreating}
+            className="w-full h-12 rounded-full bg-[#FFCA28] font-semibold flex items-center justify-center gap-2"
+          >
+            <PlusCircle />
+            {isCreating ? "Creating…" : "Create Tenant"}
+          </button>
+        </div>
       </div>
     );
   }
@@ -182,25 +185,34 @@ export default function TenantSettings() {
   const joinLink = generateJoinLink();
 
   return (
-    <div className="min-h-screen bg-white pb-100 font-[DM Sans]">
-      {/* HEADER */}
-      <header className="px-4 pt-4 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <button onClick={() => navigate("/shipment")}>
-            <ArrowLeft />
-          </button>
-
-          {/* OZU LOGO */}
-
-          <div className="w-[109px] h-[46px] flex items-center">
-            <img
-              src="/ozu-logo.png"
-              alt="OZU"
-              className="h-[32px] w-auto object-contain"
-            />
+    <div className="min-h-screen bg-white">
+      <div className="w-full max-w-[35%] mx-auto min-h-screen pb-20 font-[DM Sans]" style={{ maxWidth: window.innerWidth <= 768 ? '100%' : '35%' }}>
+        {/* HEADER */}
+        <header className="px-4 pt-4 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            {/* OZU LOGO */}
+            <div className="w-[109px] h-[46px] flex items-center cursor-pointer" onClick={() => navigate("/shipment")}>
+              <img
+                src="/ozu-logo.png"
+                alt="OZU"
+                className="h-[32px] w-auto object-contain"
+              />
+            </div>
           </div>
-        </div>
-      </header>
+
+          {/* PROFILE AVATAR */}
+          <button
+            onClick={() => navigate("/profile")}
+            className="w-10 h-10 rounded-full overflow-hidden"
+            aria-label="Profile"
+          >
+            <img
+              src="/ava2.png"
+              alt="Profile"
+              className="w-full h-full object-cover"
+            />
+          </button>
+        </header>
 
       {error && (
         <div className="mx-4 mt-4 rounded-xl bg-red-50 border border-red-200 p-3 text-sm text-red-700">
@@ -320,6 +332,7 @@ export default function TenantSettings() {
             </li>
           </ol>
         </div>
+      </div>
       </div>
     </div>
   );

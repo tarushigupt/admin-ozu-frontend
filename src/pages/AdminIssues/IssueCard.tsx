@@ -12,16 +12,13 @@ export default function IssueCard({ issue, onUpdate }: IssueCardProps) {
   const [showRespondForm, setShowRespondForm] = useState(false);
 
   const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
-    return date.toLocaleString('en-IN', {
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: true,
-    });
-  };
+  return new Date(dateString).toLocaleString('en-IN', {
+    timeZone: 'Asia/Kolkata',
+    dateStyle: 'medium',
+    timeStyle: 'short',
+  });
+};
+
 
   return (
     <Card className="rounded-[20px] border border-[#E6E6E6] bg-white">

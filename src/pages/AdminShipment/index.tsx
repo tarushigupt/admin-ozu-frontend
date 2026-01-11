@@ -8,8 +8,9 @@ import AddressSelector from "../../components/AddressSelector";
 import ShipmentForm from "./ShipmentForm";
 import LiveTrackingMap from "./LiveTrackingMap";
 import RiderStatus from "./RiderStatus";
+import toast from 'react-hot-toast';
 
-import { Home, Map, AlertTriangle, ArrowLeft, Bike } from "lucide-react";
+import { Home, Map, ClipboardList, Bike, Navigation } from "lucide-react";
 import "./AdminShipment.css";
 
 export interface AdminLocation {
@@ -245,12 +246,12 @@ function AdminShipment() {
     specificRiderId?: string
   ) => {
     if (!selectedAddress) {
-      alert("Please select an address first");
+      toast.error("Please select an address first");
       return;
     }
 
     if (!adminMobile) {
-      alert("Please set your mobile number in Profile Settings");
+      toast.error("Please set your mobile number in Profile Settings");
       return;
     }
 
@@ -292,18 +293,18 @@ function AdminShipment() {
       console.error("Failed to create shipment:", error);
 
       if (error.message?.includes("authentication")) {
-        alert("❌ Please login to create shipments.");
+        toast.error("❌ Please login to create shipments.");
         navigate("/login");
         return;
       }
 
       if (error.message?.includes("profile")) {
-        alert("❌ Please complete your profile first.");
+        toast.error("❌ Please complete your profile first.");
         navigate("/profile");
         return;
       }
 
-      alert(
+      toast.error(
         `❌ ${
           error.message ||
           "Network error. Please check your connection and try again."
@@ -340,20 +341,16 @@ function AdminShipment() {
         </div>
 
         {/* HEADER */}
-        <header className="as-header">
-          <div className="as-header-left">
-            <button className="as-invisible-back" aria-hidden>
-              <ArrowLeft />
-            </button>
-
-            <div className="as-logo">
-              <img src="/ozu-logo.png" alt="OZU" />
+        <header className="px-4 pt-4 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-[109px] h-[46px] flex items-center cursor-pointer" onClick={() => navigate("/shipment")}>
+              <img src="/ozu-logo.png" alt="OZU" className="h-[32px] w-auto object-contain" />
             </div>
           </div>
 
           <button
             onClick={() => navigate("/profile")}
-            className="as-avatar-btn"
+            className="w-10 h-10 rounded-full overflow-hidden"
           >
             <img src="/ava2.png" alt="Profile" />
           </button>
@@ -367,12 +364,34 @@ function AdminShipment() {
                 onAddressChange={setSelectedAddress}
               />
 
+              {/* Animated Arrow Connector */}
+              <div className="as-arrow-connector">
+                <div className="as-dashed-line"></div>
+                <svg 
+                  className="as-arrow-icon" 
+                  width="16" 
+                  height="16" 
+                  viewBox="0 0 24 24" 
+                  fill="none"
+                >
+                  <path 
+                    d="M12 7L12 17M12 17L16 13M12 17L8 13" 
+                    stroke="#000000" 
+                    strokeWidth="2" 
+                    strokeLinecap="round" 
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </div>
+
               <button
                 onClick={() => setShowBooking(true)}
                 className="as-drop-btn"
               >
                 <div className="as-drop-inner">
-                  <span className="as-drop-icon" />
+                  <div className="drop-icon-pulse w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0 bg-red-100">
+                    <Navigation className="w-4 h-4 text-red-600" />
+                  </div>
                   <div className="as-drop-text">
                     
                     <p className="as-drop-main">Enter Drop location & details</p>
@@ -585,11 +604,11 @@ function AdminShipment() {
                 </>
               )}
 
-              <div className="as-made-with">
-                <p>Made with ❤️ in India</p>
+              <div className="mt-6 flex justify-center">
+                <p className="text-[12px] text-gray-500">Made with <span className="text-red-500">❤️</span> in India</p>
               </div>
 
-              <img src="/7606758_3700324.jpg" alt="Delivery" className="as-footer-image" />
+              <img src="/7606758_3700324.jpg" alt="Delivery" className="mt-4 w-full opacity-20 block mb-4" />
             </div>
           </div>
         </div>
@@ -606,12 +625,12 @@ function AdminShipment() {
             <span className="mt-1">HOME</span>
           </button>
 
-          {/* ISSUES (ACTIVE SAMPLE) */}
+          {/* ISSUES */}
           <button
             onClick={() => navigate("/issues")}
             className="flex flex-col items-center justify-center text-[11px] font-medium text-[#2B2B2B]"
           >
-            <AlertTriangle size={22} strokeWidth={1.8} />
+            <ClipboardList size={22} strokeWidth={1.8} />
             <span className="mt-1">ISSUES</span>
           </button>
 

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ShipmentIssue } from '@/types/issue';
 import { IssuesAPI } from '@/lib/api';
+import toast from 'react-hot-toast';
 import {
   Repeat,
   RotateCcw,
@@ -36,7 +37,7 @@ export default function RespondToIssue({ issue, onSuccess }: RespondToIssueProps
         message: message.trim(),
       });
 
-      alert('Response sent to rider successfully!');
+      toast.success('Response sent to rider successfully!');
       setMessage('');
       onSuccess();
     } catch (err) {

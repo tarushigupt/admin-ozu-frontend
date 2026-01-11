@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { MapPin, Loader2, Search, Home, MapPinned } from 'lucide-react';
+import toast from 'react-hot-toast';
 
 export interface LocationResult {
   lat: number;
@@ -198,7 +199,7 @@ export default function LocationSearchInput({
           setSuggestions([]);
         } else {
           console.error('Failed to get place details:', status);
-          alert('Failed to get location details. Please try another location.');
+          toast.error('Failed to get location details. Please try another location.');
         }
       }
     );

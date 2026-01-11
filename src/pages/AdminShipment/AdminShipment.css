@@ -114,6 +114,51 @@
   gap: 12px;
 }
 
+/* Animated Arrow Connector */
+.as-arrow-connector {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin: -6px 0;
+  height: 28px;
+  gap: 2px;
+}
+
+.as-dashed-line {
+  width: 2px;
+  height: 12px;
+  background-image: linear-gradient(to bottom, #000 40%, transparent 40%);
+  background-size: 2px 6px;
+  background-repeat: repeat-y;
+  animation: dashFlow 0.8s linear infinite;
+}
+
+.as-arrow-icon {
+  color: #000000;
+  animation: arrowBounce 2s ease-in-out infinite;
+}
+
+@keyframes dashFlow {
+  0% {
+    background-position: 0 0;
+  }
+  100% {
+    background-position: 0 6px;
+  }
+}
+
+@keyframes arrowBounce {
+  0%, 100% {
+    transform: translateY(0);
+    opacity: 0.7;
+  }
+  50% {
+    transform: translateY(3px);
+    opacity: 1;
+  }
+}
+
 /* Drop button */
 .as-drop-btn {
   width: 100%;
@@ -126,7 +171,7 @@
     border-style: solid;
     border-color: #d1d5db;
 
-  border-radius: 12px;
+  border-radius: 16px; /* Match pickup location bar roundness */
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -169,7 +214,7 @@
 .as-booknow-btn {
   width: 100%;
   height: 57px;
-  border-radius: 12px; /* rounded-xl */ 
+  border-radius: 9999px; /* rounded-full - fully rounded pill shape */ 
   background-color: #FFCA20; 
   color: #000000; 
   font-weight: 700; /* font-semibold */
@@ -223,12 +268,14 @@
 }
 
 /* Main grid */
-.as-main {
+
+ .as-main {
   max-width: 1280px;
   margin: 0 auto;
-  padding: 24px 0; /* horizontal padding removed to rely on global px-4 */
+  padding: 24px 0 120px 0;  /* FIX: bottom spacing for nav */
   box-sizing: border-box;
 }
+
 
 .as-grid {
   display: grid;
@@ -494,15 +541,25 @@
 .as-delivered-at { font-size: 12px; color: #9ca3af; margin-top: 8px; }
 
 /* Right column */
-.as-right-column {
+/* .as-right-column {
   display: flex;
   flex-direction: column;
   gap: 16px;
   /* Force right column to span full width below shipments card */
+  /* grid-column: 1 / -1;
+  width: 100%;
+  box-sizing: border-box; */
+ */
+.as-right-column {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
   grid-column: 1 / -1;
   width: 100%;
   box-sizing: border-box;
+  padding-bottom: 100px;   /* FIX: footer + map never hide */
 }
+
 
 /* Made with */
 .as-made-with {

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
-import { Mail, Lock, Loader2 } from 'lucide-react';
+import { Mail, Lock, Loader2, Eye, EyeOff } from 'lucide-react';
 
 export default function Login() {
   const navigate = useNavigate();
@@ -12,6 +12,7 @@ export default function Login() {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
 
   const from = (location.state as any)?.from?.pathname || '/shipment';
 
@@ -64,7 +65,16 @@ export default function Login() {
             placeholder="Enter your password"
             value={password}
             onChange={setPassword}
-            type="password" 
+            type={showPassword ? "text" : "password"}
+            rightIcon={
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                className="text-gray-400 hover:text-gray-600 transition-colors"
+              >
+                {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+              </button>
+            }
           />
 
           {error && (
@@ -118,6 +128,7 @@ function Input({
   value,
   onChange,
   type = 'text',
+  rightIcon,
 }: any) {
   return (
     <div className="relative">
@@ -144,6 +155,11 @@ function Input({
 
         required
       />
+      {rightIcon && (
+        <span className="absolute right-4 top-1/2 -translate-y-1/2">
+          {rightIcon}
+        </span>
+      )}
     </div>
   );
 }

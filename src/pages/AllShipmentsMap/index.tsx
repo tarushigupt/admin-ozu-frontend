@@ -3,6 +3,7 @@ import { MapContainer, TileLayer, Marker, Popup, Polyline, useMap } from 'react-
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { useNavigate } from 'react-router-dom';
+import toast from 'react-hot-toast';
 
 // Fix for default marker icons in React-Leaflet
 delete (L.Icon.Default.prototype as any)._getIconUrl;
@@ -84,7 +85,7 @@ function AllShipmentsMap() {
     const adminLocation = localStorage.getItem('adminLocation');
     
     if (!adminMobile) {
-      alert('Please set your mobile number in the Admin Portal first');
+      toast.error('Please set your mobile number in the Admin Portal first');
       navigate('/shipment');
       return;
     }

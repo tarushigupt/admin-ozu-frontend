@@ -5,15 +5,7 @@ import { supabase } from "../../lib/supabase";
 import AddressManager from "../../components/AddressManager";
 import Lottie from "lottie-react";
 import riderAnimation from "@/assets/loader-rider.json";
-import { Pencil } from "lucide-react";
-
-import {
-  ArrowLeft,
-  CheckCircle,
-  AlertCircle,
-  LogOut,
-  QrCode,
-} from "lucide-react";
+import { Pencil, Home, Map, ClipboardList, Bike, CheckCircle, AlertCircle, LogOut, QrCode } from "lucide-react";
 
 import "./AdminProfile.css";
 
@@ -35,6 +27,7 @@ export default function AdminProfile() {
     type: "success" | "error";
     text: string;
   } | null>(null);
+  const [showSignOutConfirm, setShowSignOutConfirm] = useState(false);
 
   const [profile, setProfile] = useState<AdminProfile>({
     mobile: user?.user_metadata?.mobile || "",
@@ -45,6 +38,19 @@ export default function AdminProfile() {
   useEffect(() => {
     if (user) loadProfile();
   }, [user]);
+
+  // Prevent body scroll when modals are open
+  useEffect(() => {
+    if (isEditOpen || showSignOutConfirm) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "auto";
+    }
+
+    return () => {
+      document.body.style.overflow = "auto";
+    };
+  }, [isEditOpen, showSignOutConfirm]);
 
   const loadProfile = async () => {
     if (!user) return;
@@ -117,9 +123,13 @@ export default function AdminProfile() {
     }
   };
 
-  const handleSignOut = async () => {
+  const confirmSignOut = async () => {
     await signOut();
     navigate("/login");
+  };
+
+  const handleSignOut = () => {
+    setShowSignOutConfirm(true);
   };
 
  function RiderLoading() {
@@ -136,31 +146,28 @@ export default function AdminProfile() {
   }
 
   return (
-    <div className="ap-root">
+    <>
+    <div className="ap-root pb-[100px]">
       {/* HEADER */}
-      <div className="ap-header px-4 pt-4 flex items-center justify-between">
-        <div className="ap-header-left flex items-center gap-3">
-          <button className="ap-back-btn" onClick={() => navigate("/shipment")}>
-            <ArrowLeft />
-          </button>
-
-          <div className="ap-logo-wrap w-[109px] h-[46px] flex items-center">
+      <header className="px-4 pt-4 flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <div className="w-[109px] h-[46px] flex items-center cursor-pointer" onClick={() => navigate("/shipment")}>
             <img
               src="/ozu-logo.png"
               alt="OZU"
-              className="ap-logo-img h-[32px] w-auto object-contain"
+              className="h-[32px] w-auto object-contain"
             />
           </div>
         </div>
 
         <button
           onClick={handleSignOut}
-          className="ap-signout-btn flex items-center gap-2 text-sm border px-3 py-1.5 rounded"
+          className="flex items-center gap-2 text-sm px-3 py-1.5 rounded-[8px] bg-red-500 text-white hover:bg-red-600 transition-colors"
         >
           <LogOut size={16} />
           Sign Out
         </button>
-      </div>
+      </header>
 
       {/* PROFILE */}
       <div className="ap-profile px-4 mt-4 flex items-center justify-between">
@@ -233,7 +240,7 @@ export default function AdminProfile() {
       </div>
 
       {/* FOOTER TEXT */}
-      <div className="ap-footer-text mt-6 flex justify-center">
+      <div className="mt-6 flex justify-center">
         <p className="text-[12px] text-gray-500">
           Made with <span className="text-red-500">❤️</span> in India
         </p>
@@ -243,22 +250,63 @@ export default function AdminProfile() {
       <img
         src="/7606758_3700324.jpg"
         alt="Delivery"
-        className="ap-footer-image mt-6 w-full opacity-20"
+        className="mt-4 w-full opacity-20 block mb-4"
       />
+
+      {/* SIGN OUT CONFIRMATION POPUP */}
+      {showSignOutConfirm && (
+        <>
+          <div className="ap-backdrop fixed inset-0 bg-black/60 z-[60]" onClick={() => setShowSignOutConfirm(false)} />
+
+          <div className="ap-modal-wrap fixed inset-0 z-[70] flex items-center justify-center px-4">
+            <div className="w-full max-w-[380px] bg-white rounded-[20px] p-6">
+              <div className="flex flex-col items-center text-center">
+                <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mb-4">
+                  <LogOut size={32} className="text-red-500" />
+                </div>
+                
+                <h2 className="text-[18px] font-semibold text-gray-900 mb-2">
+                  Sign Out?
+                </h2>
+                
+                <p className="text-[14px] text-gray-600 mb-6">
+                  Are you sure you want to sign out of your account?
+                </p>
+
+                <div className="flex gap-3 w-full">
+                  <button
+                    onClick={() => setShowSignOutConfirm(false)}
+                    className="flex-1 h-[48px] rounded-[8px] border border-gray-300 text-gray-700 font-medium hover:bg-gray-50 transition-colors"
+                  >
+                    Cancel
+                  </button>
+                  
+                  <button
+                    onClick={confirmSignOut}
+                    className="flex-1 h-[48px] rounded-[8px] bg-red-500 text-white font-medium hover:bg-red-600 transition-colors"
+                  >
+                    Sign Out
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </>
+      )}
 
       {/* EDIT PROFILE POPUP */}
       {isEditOpen && (
         <>
-          <div className="ap-backdrop fixed inset-0 bg-black/60 z-40" />
+          <div className="ap-backdrop fixed inset-0 bg-black/60 z-[60]" onClick={() => setIsEditOpen(false)} />
 
-          <div className="ap-modal-wrap fixed inset-0 z-50 flex items-center justify-center px-4">
-            <div className="ap-modal w-full max-w-[440px] h-[521px] bg-white rounded-[20px] p-6">
-              <h2 className="text-center font-semibold text-[16px] mb-5">
+          <div className="ap-modal-wrap fixed inset-0 z-[70] flex items-center justify-center px-4">
+            <div className="w-full max-w-[360px] bg-white rounded-[16px] p-5 max-h-[90vh] overflow-y-auto shadow-xl">
+              <h2 className="text-center font-semibold text-[15px] mb-4">
                 Basic Information
               </h2>
 
               <input
-                className="ap-input w-full h-[52px] border rounded-xl px-4 mb-4"
+                className="w-full h-[44px] border border-gray-300 rounded-lg px-3 mb-3 text-[14px] focus:outline-none focus:ring-2 focus:ring-[#FFCA28]"
                 placeholder="Your Name"
                 value={profile.name}
                 onChange={(e) =>
@@ -267,7 +315,7 @@ export default function AdminProfile() {
               />
 
               <input
-                className="ap-input w-full h-[52px] border rounded-xl px-4 mb-4"
+                className="w-full h-[44px] border border-gray-300 rounded-lg px-3 mb-3 text-[14px] focus:outline-none focus:ring-2 focus:ring-[#FFCA28]"
                 placeholder="+91 Phone Number"
                 value={profile.mobile}
                 onChange={(e) =>
@@ -276,13 +324,13 @@ export default function AdminProfile() {
               />
 
               <input
-                className="ap-input w-full h-[52px] border rounded-xl px-4 mb-4 bg-gray-100"
+                className="w-full h-[44px] border border-gray-200 rounded-lg px-3 mb-3 bg-gray-50 text-[14px] text-gray-500"
                 value={user?.email || ""}
                 disabled
               />
 
               <input
-                className="ap-input w-full h-[52px] border rounded-xl px-4 mb-6"
+                className="w-full h-[44px] border border-gray-300 rounded-lg px-3 mb-4 text-[14px] focus:outline-none focus:ring-2 focus:ring-[#FFCA28]"
                 placeholder="Store Name (Optional)"
                 value={profile.shopName || ""}
                 onChange={(e) =>
@@ -293,14 +341,14 @@ export default function AdminProfile() {
               <button
                 onClick={handleSave}
                 disabled={isSaving}
-                className="ap-save-btn w-full h-[52px] bg-[#FFCA28] rounded-full font-semibold"
+                className="w-full h-[44px] bg-[#FFCA28] rounded-full font-semibold text-[15px] hover:bg-[#FFD54F] transition-colors"
               >
                 {isSaving ? "Saving…" : "Done"}
               </button>
 
               <button
                 onClick={() => setIsEditOpen(false)}
-                className="ap-cancel-btn w-full mt-3 text-[14px] text-gray-500"
+                className="w-full mt-2 py-2 text-[13px] text-gray-500 hover:text-gray-700 transition-colors"
               >
                 Cancel
               </button>
@@ -309,5 +357,47 @@ export default function AdminProfile() {
         </>
       )}
     </div>
+
+    {/* ===== BOTTOM NAV (FIGMA EXACT) ===== */}
+    <nav className="fixed bottom-0 left-0 right-0 z-50 h-[76px] bg-white rounded-t-2xl shadow-[0_-1px_12px_rgba(0,0,0,0.11)]">
+      <div className="max-w-[439px] mx-auto h-full flex justify-around items-center">
+        {/* HOME */}
+        <button
+          onClick={() => navigate("/shipment")}
+          className="flex flex-col items-center justify-center text-[11px] font-medium text-[#2B2B2B]"
+        >
+          <Home size={22} strokeWidth={1.8} />
+          <span className="mt-1">HOME</span>
+        </button>
+
+        {/* ISSUES */}
+        <button
+          onClick={() => navigate("/issues")}
+          className="flex flex-col items-center justify-center text-[11px] font-medium text-[#2B2B2B]"
+        >
+          <ClipboardList size={22} strokeWidth={1.8} />
+          <span className="mt-1">ISSUES</span>
+        </button>
+
+        {/* MAP */}
+        <button
+          onClick={() => navigate("/map")}
+          className="flex flex-col items-center justify-center text-[11px] font-medium text-[#2B2B2B]"
+        >
+          <Map size={22} strokeWidth={1.8} />
+          <span className="mt-1">MAP</span>
+        </button>
+
+        {/* RIDERS */}
+        <button
+          onClick={() => navigate("/riders")}
+          className="flex flex-col items-center justify-center text-[11px] font-medium text-[#2B2B2B]"
+        >
+          <Bike size={22} strokeWidth={1.8} />
+          <span className="mt-1">RIDERS</span>
+        </button>
+      </div>
+    </nav>
+    </>
   );
 }

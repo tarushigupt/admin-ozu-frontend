@@ -1,22 +1,20 @@
+import { useState } from "react";
 import RiderMap from "./RiderMap";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import ActiveShipments from "./ActiveShipments";
 
 export default function AdminPortal() {
+  const [navigateMap, setNavigateMap] = useState<((lat: number, lng: number) => void) | null>(null);
+
+  const handleNavigate = (lat: number, lng: number) => {
+    if (navigateMap) {
+      navigateMap(lat, lng);
+    }
+  };
+
   return (
-    <div className="w-full h-screen grid grid-cols-2 gap-4 p-4 bg-gray-50">
-      <RiderMap />
-      {/* Right panel placeholder — define later */}
-      <Card className="col-span-1 h-full rounded-2xl shadow-sm flex flex-col">
-        <CardHeader>
-          <CardTitle>Right Panel (Configurable)</CardTitle>
-        </CardHeader>
-        <CardContent className="flex-1 flex items-center justify-center text-gray-500">
-          <div className="text-center">
-            <p className="mb-2">Plug in live orders, rider details, shipment timeline, or analytics here.</p>
-            <p className="text-sm">Tell me what you want and I will wire it up.</p>
-          </div>
-        </CardContent>
-      </Card>
+    <div className="w-full min-h-screen grid grid-cols-1 md:grid-cols-2 gap-4 p-4 bg-gray-50">
+      <RiderMap onMapReady={setNavigateMap} />
+      <ActiveShipments onNavigate={handleNavigate} />
     </div>
   );
 }
