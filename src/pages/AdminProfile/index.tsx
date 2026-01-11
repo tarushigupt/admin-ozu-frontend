@@ -71,6 +71,10 @@ export default function AdminProfile() {
           name: data.name,
           shopName: data.shop_name || "",
         });
+        // Save to localStorage for map page
+        if (data.mobile) {
+          localStorage.setItem('adminMobile', data.mobile);
+        }
       }
     } catch {
       setMessage({ type: "error", text: "Failed to load profile" });
@@ -107,6 +111,11 @@ export default function AdminProfile() {
       );
 
       if (error) throw error;
+
+      // Save to localStorage for map page
+      if (profile.mobile) {
+        localStorage.setItem('adminMobile', profile.mobile);
+      }
 
       setMessage({
         type: "success",

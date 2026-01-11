@@ -1,9 +1,12 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { MapContainer, TileLayer, Marker, Popup, Polyline, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
+import { Home, Map as MapIcon, ClipboardList, Bike, RefreshCw } from 'lucide-react';
+import Lottie from 'lottie-react';
+import riderAnimation from '@/assets/loader-rider.json';
 
 // Fix for default marker icons in React-Leaflet
 delete (L.Icon.Default.prototype as any)._getIconUrl;
@@ -78,6 +81,7 @@ function AllShipmentsMap() {
   const [selectedShipment, setSelectedShipment] = useState<Shipment | null>(null);
   const [currentAdminMobile, setCurrentAdminMobile] = useState<string>('');
   const [currentAdminLocation, setCurrentAdminLocation] = useState<any>(null);
+  const errorShownRef = useRef(false);
 
   useEffect(() => {
     // Get current admin info from localStorage
@@ -85,8 +89,12 @@ function AllShipmentsMap() {
     const adminLocation = localStorage.getItem('adminLocation');
     
     if (!adminMobile) {
-      toast.error('Please set your mobile number in the Admin Portal first');
-      navigate('/shipment');
+      // Show error only once
+      if (!errorShownRef.current) {
+        toast.error('Please complete your profile with mobile number first');
+        errorShownRef.current = true;
+        setTimeout(() => navigate('/profile'), 1500);
+      }
       return;
     }
     
@@ -100,7 +108,8 @@ function AllShipmentsMap() {
     // Auto-refresh every 5 seconds
     const interval = setInterval(() => fetchAllShipments(adminMobile), 5000);
     return () => clearInterval(interval);
-  }, [navigate]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const fetchAllShipments = async (adminMobile: string) => {
     try {
@@ -200,258 +209,324 @@ function AllShipmentsMap() {
     switch (status) {
       case 'pending': return 'bg-yellow-100 text-yellow-800 border-yellow-300';
       case 'assigned': return 'bg-blue-100 text-blue-800 border-blue-300';
-      case 'in_transit': return 'bg-green-100 text-green-800 border-green-300';
+      case 'picked_up': return 'bg-green-100 text-green-800 border-green-300';
       case 'delivered': return 'bg-gray-100 text-gray-800 border-gray-300';
       default: return 'bg-gray-100 text-gray-800 border-gray-300';
     }
   };
 
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-white flex items-center justify-center">
+        <Lottie animationData={riderAnimation} loop style={{ width: 180 }} />
+      </div>
+    );
+  }
+
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Header */}
-      <div className="bg-white shadow-sm border-b">
-        <div className="max-w-full px-4 py-4 sm:px-6 lg:px-8">
+    <>
+    <div className="min-h-screen bg-white">
+      <div className="w-full max-w-[35%] mx-auto min-h-screen pb-[100px] font-[DM Sans]" style={{ maxWidth: window.innerWidth <= 768 ? '100%' : '35%' }}>
+        {/* HEADER */}
+        <header className="px-4 pt-4 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-[109px] h-[46px] flex items-center cursor-pointer" onClick={() => navigate("/shipment")}>
+              <img
+                src="/ozu-logo.png"
+                alt="OZU"
+                className="h-[32px] w-auto object-contain"
+              />
+            </div>
+          </div>
+
+          <button
+            onClick={() => navigate("/profile")}
+            className="w-10 h-10 rounded-full overflow-hidden"
+          >
+            <img src="/ava2.png" alt="Profile" className="w-full h-full object-cover" />
+          </button>
+        </header>
+
+        {/* TITLE */}
+        <div className="px-4 mt-4">
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-2xl font-bold text-gray-900">My Deliveries Map</h1>
-              <p className="text-sm text-gray-500 mt-1">
-                {currentAdminMobile ? `Showing deliveries for: ${currentAdminMobile}` : 'Loading...'}
+              <h2 className="text-[20px] font-semibold text-black">Deliveries Map</h2>
+              <p className="text-[13px] text-gray-500 mt-1">
+                Track all your active deliveries
               </p>
             </div>
-            <div className="flex items-center gap-3">
-              <button
-                onClick={() => fetchAllShipments(currentAdminMobile)}
-                disabled={loading}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:bg-gray-400 flex items-center gap-2"
-              >
-                <svg className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                </svg>
-                Refresh
-              </button>
-              <button
-                onClick={() => navigate('/shipment')}
-                className="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 flex items-center gap-2"
-              >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-                </svg>
-                Back to Portal
-              </button>
+            <button
+              onClick={() => fetchAllShipments(currentAdminMobile)}
+              disabled={loading}
+              className="w-10 h-10 rounded-lg border border-gray-300 flex items-center justify-center hover:bg-gray-50 transition-colors disabled:opacity-50"
+            >
+              <RefreshCw className={`w-5 h-5 text-gray-600 ${loading ? 'animate-spin' : ''}`} />
+            </button>
+          </div>
+        </div>
+
+        {/* Shipments Count */}
+        <div className="px-4 mt-4">
+          <div className="bg-[#FFCA28] rounded-2xl p-4 flex items-center justify-between">
+            <div>
+              <p className="text-[14px] font-semibold text-black">Active Shipments</p>
+              <p className="text-[24px] font-bold text-black">{shipments.length}</p>
+            </div>
+            <div className="w-12 h-12 bg-white rounded-full flex items-center justify-center">
+              <MapIcon className="w-6 h-6 text-[#FFCA28]" />
             </div>
           </div>
         </div>
-      </div>
 
-      {/* Main Content */}
-      <div className="flex h-[calc(100vh-100px)]">
-        {/* Left Sidebar - Shipment List */}
-        <div className="w-80 bg-white border-r overflow-y-auto">
-          <div className="p-4 border-b bg-gray-50">
-            <h2 className="font-semibold text-gray-900">Active Shipments ({shipments.length})</h2>
+        {/* Map Indicators - Outside map, won't reload */}
+        <div className="px-4 mt-4">
+          <div className="flex items-center justify-between mb-3">
+            {/* Live Indicator */}
+            <div className="bg-white border border-gray-200 rounded-lg shadow-sm px-2.5 py-1.5">
+              <div className="flex items-center gap-2 text-[11px] text-gray-600">
+                <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                <span>Live Tracking</span>
+              </div>
+            </div>
+
+            {/* Map Legend */}
+            <div className="bg-white border border-gray-200 rounded-lg shadow-sm p-2.5">
+              <div className="flex items-center gap-3 text-xs">
+                <div className="flex items-center gap-1.5">
+                  <span className="w-2 h-2 bg-blue-500 rounded-full"></span>
+                  <span className="text-gray-700 text-[11px]">Shop</span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <span className="w-2 h-2 bg-red-500 rounded-full"></span>
+                  <span className="text-gray-700 text-[11px]">Customer</span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <span className="w-2 h-2 bg-green-500 rounded-full"></span>
+                  <span className="text-gray-700 text-[11px]">Rider</span>
+                </div>
+              </div>
+            </div>
           </div>
-          
-          {loading ? (
-            <div className="p-8 text-center">
-              <svg className="animate-spin h-8 w-8 text-blue-600 mx-auto" viewBox="0 0 24 24">
-                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
-                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
-              </svg>
-              <p className="text-sm text-gray-500 mt-2">Loading shipments...</p>
-            </div>
-          ) : shipments.length === 0 ? (
-            <div className="p-8 text-center">
-              <svg className="w-16 h-16 text-gray-300 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-              </svg>
-              <p className="text-sm text-gray-500">No active shipments</p>
-            </div>
-          ) : (
-            <div className="divide-y">
-              {shipments.map((shipment) => (
-                <div
-                  key={shipment.id}
-                  onClick={() => setSelectedShipment(shipment)}
-                  className={`p-4 cursor-pointer hover:bg-blue-50 transition-colors ${
-                    selectedShipment?.id === shipment.id ? 'bg-blue-100 border-l-4 border-blue-600' : ''
-                  }`}
+        </div>
+
+        {/* Map Container */}
+        <div className="px-4 mb-6">
+          <div className="rounded-2xl overflow-hidden border border-gray-200 shadow-sm relative z-0" style={{ height: '350px' }}>
+            <MapContainer
+              center={defaultCenter}
+              zoom={12}
+              style={{ height: '100%', width: '100%' }}
+              scrollWheelZoom={true}
+              zoomControl={false}
+            >
+              <TileLayer
+                attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+                url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+              />
+
+              <MapUpdater bounds={bounds} />
+
+              {/* Admin/Shop Marker */}
+              {currentAdminLocation && (
+                <Marker
+                  position={[currentAdminLocation.latitude, currentAdminLocation.longitude]}
+                  icon={adminIcon}
                 >
-                  <div className="flex items-start justify-between mb-2">
-                    <span className="text-xs font-mono text-gray-500">Shipment #{shipment.id}</span>
-                    <span className={`text-xs px-2 py-0.5 rounded-full border ${getStatusColor(shipment.status)}`}>
-                      {shipment.status}
-                    </span>
-                  </div>
-                  
-                  <div className="space-y-1.5">
-                    <div className="flex items-center gap-2 text-sm">
-                      <span className="text-gray-500">👤</span>
-                      <span className="font-medium text-gray-900">{shipment.customer.name}</span>
-                    </div>
-                    
-                    <div className="flex items-center gap-2 text-xs text-gray-600">
-                      <span>📍</span>
-                      <span className="truncate">{shipment.customer.landmark}</span>
-                    </div>
-                    
-                    {shipment.acceptedRider && (
-                      <div className="flex items-center gap-2 text-xs text-green-700 bg-green-50 rounded px-2 py-1 mt-2">
-                        <span>🏍️</span>
-                        <span className="font-medium">{shipment.acceptedRider.name}</span>
+                  <Popup maxWidth={300}>
+                    <div className="text-sm">
+                      <div className="font-bold text-blue-600 mb-2">Your Shop Location</div>
+                      <div className="space-y-1">
+                        <p className="text-xs text-gray-600">{currentAdminLocation.address}</p>
+                        <p className="text-xs"><strong>Mobile:</strong> {currentAdminMobile}</p>
+                        <p className="text-xs"><strong>Active Deliveries:</strong> {shipments.length}</p>
                       </div>
-                    )}
-                    
-                    <div className="flex items-center justify-between mt-2 pt-2 border-t">
-                      <span className="text-xs text-gray-500">
-                        {new Date(shipment.createdAt).toLocaleTimeString()}
-                      </span>
-                      <span className="text-sm font-semibold text-green-600">₹{shipment.deliveryPrice}</span>
                     </div>
-                  </div>
+                  </Popup>
+                </Marker>
+              )}
+
+              {/* Render all shipments on map */}
+              {shipments.map((shipment) => (
+                <div key={shipment.id}>
+                  {/* Customer Marker */}
+                  {shipment.customer.lat && shipment.customer.lng && (
+                    <Marker
+                      position={[shipment.customer.lat, shipment.customer.lng]}
+                      icon={customerIcon}
+                    >
+                      <Popup maxWidth={300}>
+                        <div className="text-sm">
+                          <div className="font-bold text-red-600 mb-2">Customer</div>
+                          <div className="space-y-1">
+                            <p className="text-xs"><strong>Name:</strong> {shipment.customer.name}</p>
+                            <p className="text-xs"><strong>Mobile:</strong> {shipment.customer.mobile}</p>
+                            <p className="text-xs"><strong>Address:</strong> {shipment.customer.address}</p>
+                            <p className="text-xs"><strong>Landmark:</strong> {shipment.customer.landmark}</p>
+                            <p className="text-xs font-semibold text-green-600 mt-2">Fee: ₹{shipment.deliveryPrice}</p>
+                          </div>
+                        </div>
+                      </Popup>
+                    </Marker>
+                  )}
+
+                  {/* Rider Marker */}
+                  {shipment.acceptedRider && (
+                    <Marker
+                      position={[shipment.acceptedRider.location.lat, shipment.acceptedRider.location.lng]}
+                      icon={riderIcon}
+                    >
+                      <Popup maxWidth={300}>
+                        <div className="text-sm">
+                          <div className="font-bold text-green-600 mb-2">Rider</div>
+                          <div className="space-y-1">
+                            <p className="text-xs"><strong>Name:</strong> {shipment.acceptedRider.name}</p>
+                            <p className="text-xs"><strong>Mobile:</strong> {shipment.acceptedRider.mobile}</p>
+                            <p className="text-xs"><strong>Status:</strong> {shipment.status}</p>
+                            <p className="text-xs text-gray-500 mt-2">Location updating live...</p>
+                          </div>
+                        </div>
+                      </Popup>
+                    </Marker>
+                  )}
+
+                  {/* Route Lines */}
+                  {currentAdminLocation && shipment.acceptedRider && shipment.customer.lat && shipment.customer.lng && (
+                    <>
+                      {/* Shop to Rider */}
+                      <Polyline
+                        positions={[
+                          [currentAdminLocation.latitude, currentAdminLocation.longitude],
+                          [shipment.acceptedRider.location.lat, shipment.acceptedRider.location.lng],
+                        ]}
+                        color="#3B82F6"
+                        weight={3}
+                        opacity={0.7}
+                        dashArray="10, 5"
+                      />
+                      {/* Rider to Customer */}
+                      <Polyline
+                        positions={[
+                          [shipment.acceptedRider.location.lat, shipment.acceptedRider.location.lng],
+                          [shipment.customer.lat, shipment.customer.lng],
+                        ]}
+                        color="#10B981"
+                        weight={3}
+                        opacity={0.7}
+                        dashArray="10, 5"
+                      />
+                    </>
+                  )}
                 </div>
               ))}
-            </div>
-          )}
+            </MapContainer>
+          </div>
         </div>
 
-        {/* Right - Map */}
-        <div className="flex-1 relative">
-          <MapContainer
-            center={defaultCenter}
-            zoom={12}
-            style={{ height: '100%', width: '100%' }}
-            scrollWheelZoom={true}
-          >
-            <TileLayer
-              attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-              url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-            />
-
-            <MapUpdater bounds={bounds} />
-
-            {/* Admin/Shop Marker - Show only once for current admin */}
-            {currentAdminLocation && (
-              <Marker
-                position={[currentAdminLocation.latitude, currentAdminLocation.longitude]}
-                icon={adminIcon}
+        {/* Shipments List */}
+        {shipments.length === 0 ? (
+          <div className="px-4 mt-6">
+            <div className="text-center py-12">
+              <div className="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <MapIcon className="w-10 h-10 text-gray-400" />
+              </div>
+              <p className="text-[15px] font-medium text-gray-900">No active shipments</p>
+              <p className="text-[13px] text-gray-500 mt-1">Create a delivery to see it on the map</p>
+            </div>
+          </div>
+        ) : (
+          <div className="px-4 mt-4 space-y-3 pb-4">
+            {shipments.map((shipment) => (
+              <div
+                key={shipment.id}
+                onClick={() => setSelectedShipment(shipment)}
+                className={`bg-white rounded-xl border p-4 cursor-pointer transition-all ${
+                  selectedShipment?.id === shipment.id 
+                    ? 'border-[#FFCA28] shadow-md' 
+                    : 'border-gray-200 hover:border-gray-300'
+                }`}
               >
-                <Popup maxWidth={300}>
-                  <div className="text-sm">
-                    <div className="font-bold text-blue-600 mb-2">Your Shop Location</div>
-                    <div className="space-y-1">
-                      <p className="text-xs text-gray-600">{currentAdminLocation.address}</p>
-                      <p className="text-xs"><strong>Mobile:</strong> {currentAdminMobile}</p>
-                      <p className="text-xs"><strong>Active Deliveries:</strong> {shipments.length}</p>
+                <div className="flex items-start justify-between mb-3">
+                  <span className="text-[12px] font-mono text-gray-500">Shipment #{shipment.id}</span>
+                  <span className={`text-[11px] px-2 py-1 rounded-full font-medium ${getStatusColor(shipment.status)}`}>
+                    {shipment.status.replace('_', ' ')}
+                  </span>
+                </div>
+                
+                <div className="space-y-2">
+                  <div className="flex items-center gap-2">
+                    <div className="w-6 h-6 bg-gray-100 rounded-full flex items-center justify-center flex-shrink-0">
+                      <span className="text-[12px]">👤</span>
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-[14px] font-semibold text-black truncate">{shipment.customer.name}</p>
+                      <p className="text-[12px] text-gray-500">{shipment.customer.mobile}</p>
                     </div>
                   </div>
-                </Popup>
-              </Marker>
-            )}
-
-            {/* Render all shipments on map */}
-            {shipments.map((shipment) => (
-              <div key={shipment.id}>
-                {/* Customer Marker */}
-                {shipment.customer.lat && shipment.customer.lng && (
-                  <Marker
-                    position={[shipment.customer.lat, shipment.customer.lng]}
-                    icon={customerIcon}
-                  >
-                    <Popup maxWidth={300}>
-                      <div className="text-sm">
-                        <div className="font-bold text-red-600 mb-2">Customer</div>
-                        <div className="space-y-1">
-                          <p className="text-xs"><strong>Name:</strong> {shipment.customer.name}</p>
-                          <p className="text-xs"><strong>Mobile:</strong> {shipment.customer.mobile}</p>
-                          <p className="text-xs"><strong>Address:</strong> {shipment.customer.address}</p>
-                          <p className="text-xs"><strong>Landmark:</strong> {shipment.customer.landmark}</p>
-                          <p className="text-xs font-semibold text-green-600 mt-2">Fee: ₹{shipment.deliveryPrice}</p>
-                        </div>
-                      </div>
-                    </Popup>
-                  </Marker>
-                )}
-
-                {/* Rider Marker */}
-                {shipment.acceptedRider && (
-                  <Marker
-                    position={[shipment.acceptedRider.location.lat, shipment.acceptedRider.location.lng]}
-                    icon={riderIcon}
-                  >
-                    <Popup maxWidth={300}>
-                      <div className="text-sm">
-                        <div className="font-bold text-green-600 mb-2">Rider</div>
-                        <div className="space-y-1">
-                          <p className="text-xs"><strong>Name:</strong> {shipment.acceptedRider.name}</p>
-                          <p className="text-xs"><strong>Mobile:</strong> {shipment.acceptedRider.mobile}</p>
-                          <p className="text-xs"><strong>Status:</strong> {shipment.status}</p>
-                          <p className="text-xs text-gray-500 mt-2">Location updating live...</p>
-                        </div>
-                      </div>
-                    </Popup>
-                  </Marker>
-                )}
-
-                {/* Route Lines */}
-                {currentAdminLocation && shipment.acceptedRider && shipment.customer.lat && shipment.customer.lng && (
-                  <>
-                    {/* Shop to Rider */}
-                    <Polyline
-                      positions={[
-                        [currentAdminLocation.latitude, currentAdminLocation.longitude],
-                        [shipment.acceptedRider.location.lat, shipment.acceptedRider.location.lng],
-                      ]}
-                      color="#3B82F6"
-                      weight={3}
-                      opacity={0.7}
-                      dashArray="10, 5"
-                    />
-                    {/* Rider to Customer */}
-                    <Polyline
-                      positions={[
-                        [shipment.acceptedRider.location.lat, shipment.acceptedRider.location.lng],
-                        [shipment.customer.lat, shipment.customer.lng],
-                      ]}
-                      color="#10B981"
-                      weight={3}
-                      opacity={0.7}
-                      dashArray="10, 5"
-                    />
-                  </>
-                )}
+                  
+                  <div className="flex items-start gap-2 text-[12px] text-gray-600">
+                    <span className="flex-shrink-0">📍</span>
+                    <span className="line-clamp-2">{shipment.customer.landmark || shipment.customer.address}</span>
+                  </div>
+                  
+                  {shipment.acceptedRider && (
+                    <div className="flex items-center gap-2 bg-green-50 rounded-lg px-2 py-1.5">
+                      <span className="text-[12px]">🏍️</span>
+                      <span className="text-[12px] font-medium text-green-700">{shipment.acceptedRider.name}</span>
+                    </div>
+                  )}
+                  
+                  <div className="flex items-center justify-between pt-2 border-t border-gray-100">
+                    <span className="text-[11px] text-gray-500">
+                      {new Date(shipment.createdAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}
+                    </span>
+                    <span className="text-[15px] font-bold text-green-600">₹{shipment.deliveryPrice}</span>
+                  </div>
+                </div>
               </div>
             ))}
-          </MapContainer>
-
-          {/* Map Legend */}
-          <div className="absolute bottom-4 left-4 bg-white rounded-lg shadow-lg p-4 z-[1000]">
-            <h3 className="text-sm font-semibold text-gray-900 mb-2">Map Legend</h3>
-            <div className="space-y-2 text-xs">
-              <div className="flex items-center gap-2">
-                <span className="w-3 h-3 bg-blue-500 rounded-full"></span>
-                <span className="text-gray-700">Shop Location</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="w-3 h-3 bg-red-500 rounded-full"></span>
-                <span className="text-gray-700">Customer</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="w-3 h-3 bg-green-500 rounded-full"></span>
-                <span className="text-gray-700">Rider</span>
-              </div>
-            </div>
           </div>
-
-          {/* Auto-refresh indicator */}
-          <div className="absolute top-4 left-4 bg-white rounded-lg shadow-sm px-3 py-2 z-[1000]">
-            <div className="flex items-center gap-2 text-xs text-gray-600">
-              <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
-              <span>Auto-refreshing every 5s</span>
-            </div>
-          </div>
-        </div>
+        )}
       </div>
     </div>
+
+    {/* BOTTOM NAV */}
+    <nav className="fixed bottom-0 left-0 right-0 z-[9999] h-[76px] bg-white rounded-t-2xl shadow-[0_-1px_12px_rgba(0,0,0,0.11)]">
+      <div className="max-w-[439px] mx-auto h-full flex justify-around items-center">
+        <button
+          onClick={() => navigate("/shipment")}
+          className="flex flex-col items-center justify-center text-[11px] font-medium text-[#2B2B2B]"
+        >
+          <Home size={22} strokeWidth={1.8} />
+          <span className="mt-1">HOME</span>
+        </button>
+
+        <button
+          onClick={() => navigate("/issues")}
+          className="flex flex-col items-center justify-center text-[11px] font-medium text-[#2B2B2B]"
+        >
+          <ClipboardList size={22} strokeWidth={1.8} />
+          <span className="mt-1">ISSUES</span>
+        </button>
+
+        <button
+          onClick={() => navigate("/map")}
+          className="flex flex-col items-center justify-center text-[11px] font-medium text-[#2B2B2B]"
+        >
+          <MapIcon size={22} strokeWidth={1.8} />
+          <span className="mt-1">MAP</span>
+        </button>
+
+        <button
+          onClick={() => navigate("/riders")}
+          className="flex flex-col items-center justify-center text-[11px] font-medium text-[#2B2B2B]"
+        >
+          <Bike size={22} strokeWidth={1.8} />
+          <span className="mt-1">RIDERS</span>
+        </button>
+      </div>
+    </nav>
+    </>
   );
 }
 

@@ -77,9 +77,17 @@ function AdminShipment() {
       if (data) {
         setAdminName(data.name || "");
         setAdminMobile(data.mobile || "");
+        // Save to localStorage for map page
+        if (data.mobile) {
+          localStorage.setItem('adminMobile', data.mobile);
+        }
       } else {
         setAdminName(user.user_metadata?.name || "");
         setAdminMobile(user.user_metadata?.mobile || "");
+        // Save to localStorage for map page
+        if (user.user_metadata?.mobile) {
+          localStorage.setItem('adminMobile', user.user_metadata.mobile);
+        }
       }
     } catch (error) {
       console.error("Error loading profile:", error);
