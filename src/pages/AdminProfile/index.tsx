@@ -58,7 +58,7 @@ export default function AdminProfile() {
 
     try {
       const { data, error } = await supabase
-        .from("admin_profiles")
+        .from("admins")
         .select("*")
         .eq("user_id", user.id)
         .single();
@@ -100,11 +100,12 @@ export default function AdminProfile() {
     setMessage(null);
 
     try {
-      const { error } = await supabase.from("admin_profiles").upsert(
+      const { error } = await supabase.from("admins").upsert(
         {
           user_id: user.id,
           mobile: profile.mobile,
           name: profile.name,
+          email: user.email || null,
           shop_name: profile.shopName || null,
         },
         { onConflict: "user_id" }

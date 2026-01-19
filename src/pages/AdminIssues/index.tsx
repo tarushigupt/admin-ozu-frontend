@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ShipmentIssue } from '@/types/issue';
 import { IssuesAPI } from '@/lib/api';
@@ -16,26 +16,60 @@ export default function AdminIssues() {
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] =
     useState<'all' | 'reported' | 'admin_responded' | 'resolved'>('all');
+  const [respondingIssueIds, setRespondingIssueIds] = useState<Set<number>>(new Set());
+  const isMountedRef = useRef(true);
 
-  const fetchIssues = async () => {
+  const fetchIssues = async (silent = false) => {
     try {
-      setLoading(true);
+      if (!silent) setLoading(true);
       setError(null);
       const data = await IssuesAPI.getAll();
-      setIssues(Array.isArray(data) ? data : []);
+      if (isMountedRef.current) {
+        setIssues(Array.isArray(data) ? data : []);
+      }
     } catch (err) {
       console.error('Failed to fetch issues:', err);
-      setError(err instanceof Error ? err.message : 'Failed to load issues. Please try again.');
+      if (isMountedRef.current) {
+        setError(err instanceof Error ? err.message : 'Failed to load issues. Please try again.');
+      }
     } finally {
-      setLoading(false);
+      if (isMountedRef.current && !silent) {
+        setLoading(false);
+      }
     }
   };
 
   useEffect(() => {
+    isMountedRef.current = true;
     fetchIssues();
-    const interval = setInterval(fetchIssues, 10000);
-    return () => clearInterval(interval);
-  }, []);
+    
+    // Use silent fetching for background updates to prevent disrupting user input
+    const interval = setInterval(() => {
+      // Only fetch in background if no issues are being responded to
+      if (respondingIssueIds.size === 0) {
+        fetchIssues(true);
+      }
+    }, 10000);
+    
+    return () => {
+      isMountedRef.current = false;
+      clearInterval(interval);
+    };
+  }, [respondingIssueIds.size]);
+
+  const handleRespondStart = (issueId: number) => {
+    setRespondingIssueIds(prev => new Set(prev).add(issueId));
+  };
+
+  const handleRespondEnd = (issueId: number) => {
+    setRespondingIssueIds(prev => {
+      const newSet = new Set(prev);
+      newSet.delete(issueId);
+      return newSet;
+    });
+    // Fetch fresh data after response is sent
+    fetchIssues(true);
+  };
 
   const filteredIssues = issues.filter(i =>
     filter === 'all' ? true : i.status === filter
@@ -84,10 +118,11 @@ export default function AdminIssues() {
         </div>
 
         <button
-          onClick={fetchIssues}
+          onClick={() => fetchIssues()}
           className="ai-refresh-button"
+          disabled={loading}
         >
-          <RotateCcw className="ai-refresh-icon" />
+          <RotateCcw className={`ai-refresh-icon ${loading ? 'animate-spin' : ''}`} />
           <span>Refresh</span>
         </button>
       </div>
@@ -141,7 +176,7 @@ export default function AdminIssues() {
               {error}
             </p>
 
-            <Button onClick={fetchIssues} variant="outline">
+            <Button onClick={() => fetchIssues()} variant="outline">
               <RefreshCw size={16} className="mr-2" />
               Try Again
             </Button>
@@ -210,7 +245,9 @@ export default function AdminIssues() {
             <IssueCard
               key={issue.id}
               issue={issue}
-              onUpdate={fetchIssues}
+              onUpdate={() => handleRespondEnd(issue.id)}
+              onRespondStart={() => handleRespondStart(issue.id)}
+              onRespondCancel={() => handleRespondEnd(issue.id)}
             />
           ))
         )}

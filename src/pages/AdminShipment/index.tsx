@@ -65,7 +65,7 @@ function AdminShipment() {
 
     try {
       const { data, error } = await supabase
-        .from("admin_profiles")
+        .from("admins")
         .select("name, mobile")
         .eq("user_id", user.id)
         .maybeSingle();

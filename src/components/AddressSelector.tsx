@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AddressAPI } from '../lib/supabase';
 import type { AdminAddress } from '../types/address';
-import { MapPin, ChevronDown, Plus, Store, Navigation } from 'lucide-react';
+import { MapPin, ChevronDown, Plus, Store } from 'lucide-react';
 
 interface AddressSelectorProps {
   selectedAddress: AdminAddress | null;

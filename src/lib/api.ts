@@ -1,6 +1,6 @@
 import { supabase } from './supabase';
 
-const BASE_URL = import.meta.env.VITE_BACKEND_BASE_URL || "https://ozu-source-code.onrender.com/api";
+const BASE_URL = import.meta.env.VITE_BACKEND_BASE_URL || "https://backend.theozu.com";
 
 /**
  * Get the current Supabase session token
@@ -55,6 +55,8 @@ export function getBaseUrl() {
 
 // Riders endpoints (adjust to your FastAPI routes if needed)
 export const RidersAPI = {
+  // BROKEN_API: /riders/live endpoint does not exist in backend! This will 404.
+  // TODO: Either create this endpoint in backend or use /riders/available instead
   listLive: () => apiGet<import("../types/rider").Rider[]>("/riders/live"),
   
   // Rider Approval endpoints

@@ -6,9 +6,11 @@ import RespondToIssue from './RespondToIssue';
 interface IssueCardProps {
   issue: ShipmentIssue;
   onUpdate: () => void;
+  onRespondStart?: () => void;
+  onRespondCancel?: () => void;
 }
 
-export default function IssueCard({ issue, onUpdate }: IssueCardProps) {
+export default function IssueCard({ issue, onUpdate, onRespondStart, onRespondCancel }: IssueCardProps) {
   const [showRespondForm, setShowRespondForm] = useState(false);
 
   const formatDate = (dateString: string) => {
@@ -19,9 +21,23 @@ export default function IssueCard({ issue, onUpdate }: IssueCardProps) {
   });
 };
 
+  const handleShowForm = () => {
+    setShowRespondForm(true);
+    onRespondStart?.();
+  };
+
+  const handleCancel = () => {
+    setShowRespondForm(false);
+    onRespondCancel?.();
+  };
+
+  const handleSuccess = () => {
+    setShowRespondForm(false);
+    onUpdate();
+  };
 
   return (
-    <Card className="rounded-[20px] border border-[#E6E6E6] bg-white">
+    <Card className="rounded-[20px] border border-[#E6E6E6] bg-white mb-3">
       <CardContent className="p-4 space-y-4">
 
         {/* HEADER */}
@@ -109,7 +125,7 @@ export default function IssueCard({ issue, onUpdate }: IssueCardProps) {
             </p>
 
             <p className="italic text-[#6B6B6F]">
-              “{issue.adminMessage}”
+              "{issue.adminMessage}"
             </p>
 
             {issue.adminRespondedAt && (
@@ -138,7 +154,7 @@ export default function IssueCard({ issue, onUpdate }: IssueCardProps) {
         {/* CTA */}
         {issue.status === 'reported' && !showRespondForm && (
           <button
-            onClick={() => setShowRespondForm(true)}
+            onClick={handleShowForm}
             className="
               w-full
               h-[48px]
@@ -147,9 +163,11 @@ export default function IssueCard({ issue, onUpdate }: IssueCardProps) {
               text-[15px]
               font-semibold
               text-black
+              hover:bg-[#FFD54F]
+              transition-colors
             "
           >
-            Respond this Issue
+            Respond to Issue
           </button>
         )}
 
@@ -157,10 +175,8 @@ export default function IssueCard({ issue, onUpdate }: IssueCardProps) {
         {showRespondForm && issue.status === 'reported' && (
           <RespondToIssue
             issue={issue}
-            onSuccess={() => {
-              setShowRespondForm(false);
-              onUpdate();
-            }}
+            onSuccess={handleSuccess}
+            onCancel={handleCancel}
           />
         )}
 
@@ -179,7 +195,7 @@ function InfoRow({ label, value }: { label: string; value: string }) {
       rounded-xl
       px-3 py-2
     ">
-      <span className="text-[13px] text-[#6B6B6F] w-[80px]">
+      <span className="text-[13px] text-[#6B6B6F] w-[80px] flex-shrink-0">
         {label}
       </span>
 

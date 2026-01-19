@@ -34,7 +34,7 @@ export default function TenantSettings() {
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState<"code" | "link" | null>(null);
 
-  const whatsappNumber = import.meta.env.VITE_WABA_NUMBER || "919594948009";
+  const whatsappNumber = import.meta.env.VITE_WABA_NUMBER || "";
 
   /* ================= LOAD TENANT ================= */
 
